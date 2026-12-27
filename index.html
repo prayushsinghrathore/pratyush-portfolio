@@ -30,27 +30,24 @@
     <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.58-.3-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.19-3.13-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.83 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.13c0 4.45-2.71 5.43-5.29 5.72.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
     <symbol id="linkedin" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="7" cy="7" r=".85" fill="currentColor"/><path stroke-width="2.5" d="M7 11v6m4-6v6m0-3a3 3 0 0 1 6 0v3"/></symbol>
   </svg>
-  <div class="board" aria-hidden="true">
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
-      <defs>
-        <g id="bus">
-          <path d="M-10 0H160l70 70h110l45 45h76M-10 14h163l70 70h44M-10 28H146l70 70h104l53 53h152l56 56M-10 42H139l70 70h100l53 53h78M-10 56H132l70 70h90M-10 70H125l70 70h54l55 55h88"/>
-          <circle cx="461" cy="115" r="5"/><circle cx="267" cy="84" r="4"/><circle cx="581" cy="207" r="6"/>
-          <circle cx="440" cy="165" r="4"/><circle cx="292" cy="126" r="4"/><circle cx="392" cy="195" r="5"/>
-        </g>
-        <path id="pulse" d="M-10 28H146l70 70h104l53 53h152l56 56" pathLength="1"/>
-        <g id="trace">
-          <use href="#bus"/>
-          <use class="signal" href="#pulse"/>
-        </g>
-      </defs>
-      <g transform="translate(0 204) scale(.7 -1)"><use href="#trace"/></g>
-      <g transform="translate(1440 210) scale(-1 1)"><use href="#trace"/></g>
-      <g transform="translate(1440 795) scale(-1 -1)"><use href="#trace"/></g>
-      <g transform="translate(0 730) scale(.8 1)"><use href="#trace"/></g>
-      <g transform="translate(520 -20) rotate(90) scale(.68 .8)"><use href="#trace"/></g>
-      <g transform="translate(735 930) rotate(-90) scale(.8 1)"><use href="#trace"/></g>
-    </svg>
+  <div class="editor" inert aria-hidden="true">
+    <div class="gutter"></div>
+    <div class="source-plane">
+      <pre class="source source-top"><code><span><b>def</b> <em>insertion_sort</em>(a):</span><span>    <b>for</b> i <b>in</b> <em>range</em>(<i>1</i>, <em>len</em>(a)):</span><span>        j = i</span><span>        <b>while</b> j &gt; <i>0</i> <b>and</b> a[j] &lt; a[j-<i>1</i>]:</span><span>            a[j], a[j-<i>1</i>] = a[j-<i>1</i>], a[j]</span><span>            j -= <i>1</i></span><span>    <b>return</b> a</span></code></pre>
+      <pre class="source source-side"><code><b>type</b> <em>Commit</em> = {
+  id: <i>string</i>
+  parents: <i>string</i>[]
+  files: <em>Tree</em>
+}
+
+<b>const</b> head = <em>resolve</em>(<s>'main'</s>)
+<b>const</b> changes = <em>diff</em>(base, head)</code></pre>
+      <pre class="source source-low"><code><b>async def</b> <em>investigate</em>(case):
+    evidence = <b>await</b> <em>collect</em>(case)
+    graph = <em>build_graph</em>(evidence)
+    <b>return</b> graph.<em>neighbors</em>(case.id)</code></pre>
+    </div>
+    <div class="minimap"></div>
   </div>
   <canvas id="universe" aria-hidden="true"></canvas>
   <div class="progress" aria-hidden="true"></div>
@@ -118,9 +115,10 @@
           </figure>
         </div>
       </div>
-      <div class="algorithm" aria-hidden="true">
+      <div class="algorithm" inert aria-hidden="true">
+        <span class="prompt"><b>~/algorithms</b> <i>❯</i> <span>python sort.py</span></span>
         <svg viewBox="0 0 116 30"></svg>
-        <span>insertion_sort<span class="blink">_</span></span>
+        <span class="result"><span>insertion_sort</span><span class="blink">_</span></span>
       </div>
       <a href="#skills" class="hint"><svg><use href="#arrow"/></svg> Scroll to explore</a>
     </section>

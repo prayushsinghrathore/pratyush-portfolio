@@ -17,6 +17,47 @@ let width, height, maxScroll, starts, paperBounds, hero;
 const spin = spaces.map(() => 0);
 const angles = [...spin];
 
+// Decorative editor layers share the scene clock. All elements are inert.
+const plane = $('.source-plane');
+const gutter = $('.gutter');
+const minimap = $('.minimap');
+const sortLines = document.querySelectorAll('.source-top code > span');
+const command = $('.prompt span');
+const output = $('.result span');
+const originalCommand = command.textContent;
+for(let i=0;i<64;i++) {
+  const mark = document.createElement('i');
+  mark.style.background = ['#9cf1cc','#ffd992','#9abaf0','#bfe4d8','#df9aca'][i%5];
+  mark.style.marginLeft = (Math.floor(i/3)%4)*7+'%';
+  mark.style.width = (14+(i*31)%64)+'%';
+  minimap.append(mark);
+}
+function numberLines() {
+  const count = Math.ceil(height/28);
+  if (count === gutter.childElementCount) return;
+  gutter.replaceChildren(...Array.from({length:count}, (_,i)=>{
+    const row=document.createElement('span');
+    row.textContent=String(i+1).padStart(2,'0');
+    return row;
+  }));
+}
+let lit, typed=-1;
+function editorFrame(pos,lag) {
+  const offset = paused ? 0 : Math.sin(clock*.36)*5;
+  plane.style.transform = `translate3d(${-x*13}px,${offset-y*10-lag*65}px,0) rotateY(${x*2.4}deg)`;
+  const row = gutter.children[Math.min(gutter.childElementCount-1,Math.floor((gutter.childElementCount-1)*pos/maxScroll))];
+  if (row!==lit) {
+    lit?.classList.remove('active-line');
+    row?.classList.add('active-line');
+    lit=row;
+  }
+  const n = paused ? originalCommand.length : Math.min(originalCommand.length,Math.floor(clock*12));
+  if (typed!==n) {
+    command.textContent=originalCommand.slice(0,n);
+    typed=n;
+  }
+}
+
 // Animate actual adjacent swaps in an insertion sort. Keep each bar's identity.
 const chart = $('.algorithm svg');
 const bars = [7,3,11,5,9,1,8,4,12,6,10,2].map((value,i)=>{
@@ -29,19 +70,24 @@ const bars = [7,3,11,5,9,1,8,4,12,6,10,2].map((value,i)=>{
   chart.append(bar);
   return {value,bar};
 });
-let sorted=1, cursor=1, nextSwap=0;
+let sorted=1, cursor=1, swaps=0, nextSwap=1.4;
 function sortStep() {
   nextSwap = clock + .35;
   if (sorted === bars.length) {
     bars.sort((a,b)=> (a.value*7%13)-(b.value*7%13));
     sorted=cursor=1;
+    swaps=0;
   } else if (cursor>0 && bars[cursor-1].value>bars[cursor].value) {
     [bars[cursor-1],bars[cursor]] = [bars[cursor],bars[cursor-1]];
     cursor--;
+    swaps++;
   } else {
     cursor=++sorted;
     if (sorted===bars.length) nextSwap=clock+2;
   }
+  output.textContent = sorted === bars.length ? 'sorted ✓' : swaps + (swaps===1 ? ' swap' : ' swaps');
+  const active = sorted === bars.length ? 6 : cursor === sorted ? 2 : 4;
+  sortLines.forEach((line,i)=>line.classList.toggle('executing',i===active));
   bars.forEach(({bar},i)=>{
     bar.style.transform='translateX('+i*10+'px)';
     bar.style.fill=i===cursor ? 'var(--amber)' : i<sorted ? '#86e2bd' : '#76b5aa';
@@ -54,6 +100,7 @@ function schedule() {
 function resize() {
   width = root.clientWidth;
   height = innerHeight;
+  numberLines();
   starts = pages.map(page => page.offsetTop);
   paperBounds = papers.map((paper,i) => [starts[i+1] + paper.offsetTop, paper.offsetHeight]);
   maxScroll = Math.max(1,root.scrollHeight - height);
@@ -134,6 +181,7 @@ function draw(now) {
     const b = space.getBoundingClientRect();
     return {x:b.left+b.width/2,y:b.top+b.height/2,w:Math.min(b.width,b.height),angle:angles[i]};
   });
+  editorFrame(pos,lag);
   const index = starts.findLastIndex(top => top <= pos+height*.43);
   select(pos >= maxScroll-2 ? pages.length-1 : Math.max(0,index));
   root.classList.toggle('scrolled',pos>26);
