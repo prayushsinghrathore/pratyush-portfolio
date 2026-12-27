@@ -1,25 +1,23 @@
-# 🚀 Pratyush Singh Rathore - Portfolio
+# Pratyush Singh Rathore — Portfolio
 
-My personal portfolio website showcasing my projects, skills, achievements, certifications, and experience in Software Development, Cyber Security, and Artificial Intelligence.
+A scroll-driven portfolio with six chapters. The loose sheets animate in perspective while Three.js renders a processor, interlocking rings, a repository graph, gears and a paper plane. Drag a model to rotate it, use the chapter arrows to navigate, or pause motion from the header. Reduced motion preferences are respected on load.
 
-## 🌐 Live Website
-https://vercel.com/pratyuhhh2510/pratyush-portfolio
+[Live portfolio](https://pratyush-portfolio-murex.vercel.app/) · [GitHub](https://github.com/prayushsinghrathore) · [LinkedIn](https://www.linkedin.com/in/pratyush-singh-rathore-543237374)
 
-## 💻 Tech Stack
-- HTML5
-- CSS3
-- JavaScript
-- Three.js
+## Preview
 
-## 📌 Featured Projects
-- AI Resume Screener
-- API Security Risk Analysis
-- Web Application Vulnerability Assessment
-- Phishing Email Detection & Analysis
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory and visit [localhost](http://127.0.0.1:8000/). There is no build step. Use an HTTP server for the module scripts and PDF extraction. The 3D scene uses a local copy of Three.js r185, distributed under the [MIT license](assets/vendor/three/LICENSE).
 
-## 📫 Connect With Me
-- GitHub: https://github.com/yourusername
-- LinkedIn: https://linkedin.com/in/yourusername
-- Email: pratyush4895@gmail.com
+## Update the résumé
 
-⭐ If you like this project, feel free to star the repository.
+- **Current source.** The notebook fetches [resume.pdf](https://github.com/prayushsinghrathore/pratyush-portfolio/blob/main/resume.pdf) from the portfolio repository’s main branch. Replace that file under the same name whenever the résumé changes. After the initial site deployment, subsequent visits check GitHub directly. GitHub’s CDN may take time to reflect a new commit.
+- **Another repository.** To follow a different PDF, change `SITE.resumeGitHub` in [data.js](assets/js/data.js) to its public GitHub file URL containing `/blob/main/` or the corresponding raw branch URL. Deploy the changed setting once. Avoid commit-specific links and never put a token in this site. Set the field to an empty string to use the bundled PDF only.
+- If the remote file is unavailable or lacks a PDF header, the site tries the bundled PDF. If extraction fails, the download still uses the fetched PDF and the pages keep their saved content. Update the fallback snapshot in [data.js](assets/js/data.js) when changing templates or contact details.
+
+The parser in [resume.js](assets/js/resume.js) expects a text-based PDF matching the MNNIT résumé template. It reads education, internships, projects, technical skills, achievements and supported contact links. The introduction and soft-skill examples are edited in [index.html](index.html). Review these separately when updating the résumé.
+
+## Projects and contact
+
+The project list combines the résumé with curated work and public, non-archived GitHub repositories. If the public API is unavailable or rate limited, the saved links remain usable. Contact includes email, telephone, LinkedIn, GitHub and the original Web3Forms integration.
+
+Deploy `index.html`, `resume.pdf`, `assets/css/notebook.css`, `assets/img/pratyush-portrait.webp`, `assets/js/{data,resume,portfolio,kinetic,objects}.js` and `assets/vendor/three/`. The legacy backup and unused design files are not required.
