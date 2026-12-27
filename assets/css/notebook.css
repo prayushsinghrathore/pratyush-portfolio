@@ -78,6 +78,7 @@ figure::after {
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 16%;
   backface-visibility:hidden; -webkit-backface-visibility:hidden;
 }
+.photo img[src$="pratyush-portrait.webp"] { filter:brightness(1.32) }
 #portrait-faces img + img { transform:rotateY(180deg); object-position:center }
 .portrait-switch:not([hidden]) {
   position:absolute; display:flex; align-items:center; gap:7px; bottom:9px; right:9px;
