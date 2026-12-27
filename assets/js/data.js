@@ -118,6 +118,10 @@ window.FALLBACK = {
         'Integrated OpenAI, Anthropic, Gemini, Azure OpenAI and Ollama behind a common interface to summarize evidence and suggest entities, relationships and timelines, with human approval of suggestions.',
         'Modelled entities and relationships in Neo4j, built evidence management with SHA-256 hashing and audit logging, and containerized the application with Docker, with CI using GitHub Actions.'
       ],
+      description: [
+        "I built EchoTrace so an investigator can trace a relationship back to the evidence behind it. Analysts work in separate workspaces, attach files to an investigation and explore connections between people, events and other entities in Neo4j.",
+        "The AI layer summarizes evidence and suggests links and timeline entries. An analyst reviews the suggestions before accepting them. I also added file hashes and an audit log so the team can check evidence integrity and trace changes."
+      ],
       links: {
         github: 'https://github.com/prayushsinghrathore/EchoTrace-AI',
         demo:   'https://echo-trace-ai.vercel.app'
@@ -134,6 +138,10 @@ window.FALLBACK = {
         'Implemented a custom version control engine with content-addressable storage, commit management, branching, repository versioning and object hashing — without using Git internally.',
         'Designed a DAG commit graph with custom diff generation and three-way merge algorithms for branch visualisation, history traversal and merge-conflict detection.',
         'Built a modular FastAPI backend and interactive React dashboard providing repository analytics, commit-graph visualisation, branch management and a repository time-machine.'
+      ],
+      description: [
+        "I wrote the version control engine in Python without calling Git. It stores file contents by hash and links each commit to its parents. That structure lets two branches share history without storing another copy of every unchanged file.",
+        "When branches diverge, the merge engine compares both versions against a common ancestor and flags conflicting edits. The React dashboard lets you follow a branch through the commit graph, inspect a diff and revisit the files at an earlier commit."
       ],
       links: {
         github: 'https://github.com/prayushsinghrathore/GitForge',
@@ -182,18 +190,22 @@ window.EXTRAS = {
   projects: [
     {
       name: 'FlowForge',
-      summary: 'A visual editor for AI workflows. Teams can validate a workflow before it runs, inspect each step and retry failed jobs.',
-      tech: ['TypeScript'],
+      summary: "FlowForge lets teams build AI workflows on a visual canvas and inspect what happens when a run fails.",
+      tech: ["TypeScript","React","MySQL","Drizzle ORM"],
+      description: [
+        "I separated the editor from the execution engine. The editor checks that each step has the inputs it needs, then saves a version of the workflow. The backend queues the run in MySQL so processing can continue after the original web request ends.",
+        "Workers record execution events and retry failed runs within a set limit. Operators can replay those events to see where a job stopped. Credentials stay outside the saved workflow, so sharing a definition does not expose provider keys."
+      ],
       links: { github: 'https://github.com/prayushsinghrathore/flowforge' }
     },
     {
       name:    'AI Log Anomaly Detection',
       year:    '2025',
-      summary: 'Machine-learning service that flags anomalous activity in server logs using Isolation Forest, with a live monitoring dashboard.',
-      tech:    ['Python', 'Isolation Forest', 'Streamlit', 'Pandas'],
-      bullets: [
-        'Trained an unsupervised Isolation Forest model to score log lines for anomaly likelihood without labelled attack data.',
-        'Built a Streamlit dashboard for log ingestion, anomaly triage and security monitoring.'
+      summary: "I built a dashboard that helps reviewers find unusual requests in Apache and Nginx access logs.",
+      tech: ["Python","Scikit-learn","Pandas","Streamlit","Plotly"],
+      description: [
+        "The parser skips malformed records and turns each request into features such as response size, error frequency and activity by IP address. An Isolation Forest scores unusual behavior without needing a labeled set of attacks.",
+        "Reviewers can adjust sensitivity, compare the flagged requests with the traffic timeline and export records to CSV. A synthetic log generator lets them see how the dashboard responds to different traffic patterns."
       ],
       links:  { github: 'https://github.com/prayushsinghrathore/AI-Log-Anomaly-Detection-System' },
       accent: 'blue',
@@ -202,11 +214,11 @@ window.EXTRAS = {
     {
       name:    'AI Résumé Screener',
       year:    '2025',
-      summary: 'NLP tool that ranks candidate résumés against a job description using TF-IDF vectorisation and cosine similarity.',
-      tech:    ['Python', 'Scikit-learn', 'NLP', 'Streamlit'],
-      bullets: [
-        'Vectorised résumé and job-description text with TF-IDF, ranking candidates by cosine similarity.',
-        'Exposed the pipeline through a Streamlit interface for batch screening.'
+      summary: "This Streamlit app compares one PDF résumé with a job description and gives the applicant a text similarity score.",
+      tech: ["Python","PyPDF2","Scikit-learn","Streamlit"],
+      description: [
+        "I used PyPDF2 to extract the text from each page. The app builds a shared TF-IDF vocabulary for the résumé and the job description, then calculates the cosine similarity between the two vectors.",
+        "The result appears as a percentage with a low, moderate or strong match label. It measures overlap in wording, so an applicant can revisit how they describe relevant experience. It cannot judge the quality of that experience."
       ],
       links:  { github: 'https://github.com/prayushsinghrathore/resume-screener' },
       accent: 'indigo',
@@ -215,11 +227,11 @@ window.EXTRAS = {
     {
       name:    'API Security Risk Analysis',
       year:    '2026',
-      summary: 'Security assessment of REST APIs against the OWASP API Security Top 10, with documented mitigations.',
-      tech:    ['OWASP API Top 10', 'Postman', 'Burp-style testing'],
-      bullets: [
-        'Identified broken authentication, improper authorisation and excessive data exposure across endpoints.',
-        'Produced an industry-format findings report with severity ratings and remediation guidance.'
+      summary: "During my Future Interns placement, I reviewed how the ReqRes API handles authentication, public data and errors.",
+      tech: ["Postman","REST APIs","OWASP API Security Top 10"],
+      description: [
+        "I used Postman to compare endpoint responses, document what information was publicly visible and review how the API handled invalid input. I also recorded observations about rate limiting and the clarity of error messages.",
+        "My report pairs the observations with screenshots and recommendations. I rated the overall risk as medium, with findings in the low and medium categories and none rated high or critical."
       ],
       links:  { github: 'https://github.com/prayushsinghrathore/Future-Interns-Task-3-API-Security-Risk-Analysis' },
       accent: 'rose',
@@ -228,11 +240,11 @@ window.EXTRAS = {
     {
       name:    'Web App Vulnerability Assessment',
       year:    '2026',
-      summary: 'End-to-end reconnaissance and vulnerability scan of a live web application using industry-standard tooling.',
-      tech:    ['OWASP ZAP', 'Nmap', 'Security Headers'],
-      bullets: [
-        'Performed recon, port and service enumeration, then automated scanning with OWASP ZAP.',
-        'Audited HTTP security headers and TLS configuration, documenting each gap with a fix.'
+      summary: "I reviewed a public test site during my cybersecurity internship to understand how browser security settings affect visitors.",
+      tech: ["OWASP ZAP","Nmap","SecurityHeaders"],
+      description: [
+        "I documented the services the site exposed and used passive checks to review its HTTP responses. I compared the results from OWASP ZAP and SecurityHeaders to explain which browser protections were missing.",
+        "The report groups findings by severity and pairs each with a recommended fix. For example, it explains how a framing policy helps prevent another site from embedding a page and misleading visitors into clicking it."
       ],
       links:  { github: 'https://github.com/prayushsinghrathore/FutureInterns-CyberSecurity-Task1' },
       accent: 'amber',
@@ -241,11 +253,11 @@ window.EXTRAS = {
     {
       name:    'Phishing Email Analysis',
       year:    '2026',
-      summary: 'Forensic breakdown of phishing samples — header inspection, indicator extraction and risk classification.',
-      tech:    ['Email Forensics', 'Threat Intel', 'SPF/DKIM/DMARC'],
-      bullets: [
-        'Inspected raw headers to trace spoofed senders and validate SPF, DKIM and DMARC alignment.',
-        'Classified samples by risk and wrote an internal awareness report.'
+      summary: "I investigated a suspicious email and turned the findings into an awareness report for readers without a security background.",
+      tech: ["Google Message Header Analyzer","MXToolbox","Email forensics"],
+      description: [
+        "I reviewed the message headers alongside the sender’s wording and the destination of the embedded link. A generic greeting, a threat of consequences and pressure to act immediately all pointed toward an attempt to collect login details.",
+        "I classified the sample as high-risk phishing. The report connects the warning signs to actions a recipient can take, including checking the request through a trusted channel and reporting the message."
       ],
       links:  { github: 'https://github.com/prayushsinghrathore/Future-Interns-Cyber-Security-Task-2' },
       accent: 'teal',
@@ -254,11 +266,11 @@ window.EXTRAS = {
     {
       name:    'Falcon — Aeromodelling',
       year:    '2025',
-      summary: 'Competition RC aircraft: airfoil selection, structural balancing, prototype iteration and flight testing.',
-      tech:    ['Aerodynamics', 'CAD', 'Prototyping'],
-      bullets: [
-        'Iterated wing loading and CG placement across prototypes to improve stability and endurance.',
-        'Placed 3rd at an inter-college aeromodelling competition.'
+      summary: "Our MNNIT Aeromodelling Club team designed, built and flight-tested Falcon, a radio-controlled aircraft for an intercollegiate competition.",
+      tech: ["Aerodynamics","CAD","Prototyping","Flight testing"],
+      description: [
+        "My work focused on the relationship between wing loading, balance and flight stability. We compared airfoil options and adjusted the center of gravity across prototypes to see how the aircraft responded in flight.",
+        "Flight testing gave us a way to check the design decisions we had made in CAD and choose what to change on the next prototype. Falcon earned third place in the competition."
       ],
       links:  {},
       accent: 'emerald',

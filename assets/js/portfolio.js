@@ -8,6 +8,22 @@
     return el;
   };
 
+  // Keep the real photo visible if the second portrait cannot load.
+  const face = $('#portrait-faces');
+  const [photo, avatar] = face.querySelectorAll('img');
+  const toggle = $('.portrait-switch');
+  const enableSwitch = () => { toggle.hidden = false; };
+  if (avatar.complete && avatar.naturalWidth) enableSwitch();
+  else avatar.addEventListener('load', enableSwitch, { once: true });
+  toggle.addEventListener('click', () => {
+    const illustrated = face.classList.toggle('illustrated');
+    photo.setAttribute('aria-hidden', String(illustrated));
+    avatar.setAttribute('aria-hidden', String(!illustrated));
+    toggle.querySelector('img').src = illustrated ? photo.src : avatar.src;
+    toggle.querySelector('span').textContent = illustrated ? 'Photo' : '3D avatar';
+    toggle.setAttribute('aria-label', illustrated ? 'Show original photo' : 'Show 3D avatar');
+  });
+
   // Résumé and repository text are inserted as text nodes, never as markup.
   function link(text, url) {
     const a = node('a', text);
@@ -47,13 +63,18 @@
         links: {github: repo.html_url, demo: repo.homepage} });
     }
     list.replaceChildren(...projects.map((project, index) => {
-      const detail = entry(project.name, project.summary || project.bullets?.[0]);
+      const detail = entry(project.name, project.summary);
+      const paragraphs = project.description ?? project.bullets ?? [];
+      for (const paragraph of paragraphs) {
+        if (paragraph && paragraph !== project.summary) detail.append(node('p', paragraph, 'project-copy'));
+      }
       detail.open = previous.length ? expanded.has(project.name) : index < 3;
       if (project.tech.length) detail.append(node('p', project.tech.join(' · '), 'tech'));
       for (const [key, text] of [['github', 'Source code ↗'], ['demo', 'Live demo ↗']]) {
         const url = project.links[key];
         if (!/^https:\/\//i.test(url)) continue;
-        const a = link(text, url);
+        const report = /^https:\/\/github\.com\/[^/]+\/future-?interns/i.test(url);
+        const a = link(report ? 'View report files ↗' : text, url);
         a.className = 'text-link';
         detail.append(a);
       }

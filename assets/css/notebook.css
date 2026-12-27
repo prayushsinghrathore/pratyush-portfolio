@@ -71,8 +71,28 @@ figure::after {
   background: repeating-linear-gradient(90deg,#fff3 0 1px,transparent 1px 4px),#d8bd84a3;
   clip-path: polygon(1% 0,99% 0,97% 12%,100% 25%,98% 55%,100% 70%,98% 85%,100% 100%,0 100%,2% 79%,0 60%,2% 42%,0 30%,2% 15%);
 }
-.photo { aspect-ratio: .755; overflow: hidden; background: #d1d7cc }
-.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16% }
+.photo { position:relative; perspective:900px; background:#fdfbf2 }
+#portrait-faces { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .68s cubic-bezier(.25,.76,.23,1) }
+#portrait-faces.illustrated { transform:rotateY(180deg) }
+#portrait-faces img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 16%;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+}
+#portrait-faces img + img { transform:rotateY(180deg); object-position:center }
+.portrait-switch:not([hidden]) {
+  position:absolute; display:flex; align-items:center; gap:7px; bottom:9px; right:9px;
+  padding:4px 10px 4px 4px; background:var(--paper); color:var(--ink);
+  border:1px solid #ffffffa3; border-radius:30px; box-shadow:0 3px 12px #1116;
+  font-size:13px; font-weight:700; transition:background .2s; white-space:nowrap;
+}
+.portrait-switch:hover { background:var(--amber) }
+.portrait-switch img { width:34px; height:34px; object-fit:cover; object-position:50% 22%; border-radius:50% }
+.portrait-switch svg { width:15px; height:15px }
+@media(max-width:850px), (max-height:540px) {
+  .portrait-switch:not([hidden]) { right:4px; bottom:4px; font-size:11px; gap:4px; padding:3px 7px 3px 3px }
+  .portrait-switch img { width:26px; height:26px }
+  .portrait-switch svg { width:12px; height:12px }
+}
 figcaption { justify-content: center; gap: 5px; font: 600 clamp(19px,2.1vw,29px)/2.4 var(--pen) }
 figcaption svg { width: .78em; color: #bd501d; stroke-width: 2.2 }
 .star, .loop { position: absolute; stroke-width: 3.3; pointer-events: none }
@@ -98,7 +118,12 @@ details p, li, #awards, #education { color: var(--muted) }
 details .tech { color: #2e6552; font-weight: 600; margin: 9px 0 }
 details .text-link { margin: 6px 22px 6px 0 }
 details ul { padding-left: 18px }
-#projects-list { margin-bottom: 18px }
+#projects-list { margin-bottom:18px }
+#projects-list details[open] { padding-bottom:24px }
+#projects-list details[open] summary + p { margin-block:12px; font-weight:600; color:var(--ink); font-size:16px }
+#projects-list .project-copy { line-height:1.67; margin:10px 0 }
+#projects-list .tech { padding:12px 0 0; border-top:1px dashed var(--rule); font-size:14px }
+#projects-list summary { scroll-margin-top:calc(var(--top) + 24px) }
 .subhead { margin: 20px 0 8px; font-family: var(--serif); font-size: 28px; font-weight: 400 }
 #awards p, #education p { margin-bottom: 8px }
 #contacts { margin: 20px 0 }

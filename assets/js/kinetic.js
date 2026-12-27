@@ -79,7 +79,7 @@ document.addEventListener('pointerleave', () => { aimX = aimY = 0; });
 spaces.forEach((space,i) => {
   let drag;
   space.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button !== 0 || paused) return;
+    if (!e.isPrimary || e.button !== 0 || paused || e.target.closest('button')) return;
     drag = {x:e.clientX, value:spin[i]};
     space.setPointerCapture(e.pointerId);
   });

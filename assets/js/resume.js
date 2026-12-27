@@ -481,7 +481,7 @@ window.ResumeSync = (function () {
     const seen = new Set();
     const merged = [];
     (data.meta.source === 'resume' ? base.projects : fb.projects).forEach(p => {
-      const fbm = fb.projects.find(f => norm(f.name) === norm(p.name));
+      const fbm = fb.projects.concat(ex.projects).find(f => norm(f.name) === norm(p.name));
       const m = Object.assign({}, fbm || {}, p);
       m.featured = true;
       /* keep curated links/accent when the PDF gave us none */
