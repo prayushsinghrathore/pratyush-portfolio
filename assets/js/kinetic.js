@@ -7,7 +7,6 @@ const papers = [...document.querySelectorAll('.paper-stack')];
 const spaces = [$('.portrait'), ...document.querySelectorAll('.model-space')];
 const progress = $('.progress');
 const portrait = spaces[0];
-const motion = $('#motion');
 const compact = matchMedia('(max-width:850px)');
 const prefersStatic = matchMedia('(prefers-reduced-motion:reduce)');
 const clamp = (n, low=0, high=1) => Math.max(low, Math.min(high, n));
@@ -61,15 +60,10 @@ addEventListener('keydown', e => {
 });
 const legacy = {about:'intro',hero:'intro',achievements:'experience'};
 if (legacy[location.hash.slice(1)]) document.getElementById(legacy[location.hash.slice(1)]).scrollIntoView();
-function setPaused(value) {
-  paused = value;
-  root.classList.toggle('paused', paused);
-  motion.setAttribute('aria-label',motion.title=paused ? 'Play motion' : 'Pause motion');
-  motion.querySelector('path').setAttribute('d',paused?'M8 5v14l10-7Z':'M8 5v14M16 5v14');
+prefersStatic.addEventListener('change', e => {
+  paused = e.matches;
   schedule();
-}
-motion.onclick = () => setPaused(!paused);
-prefersStatic.addEventListener('change', e => setPaused(e.matches));
+});
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;
   aimX = e.clientX / width * 2 - 1;
@@ -133,7 +127,6 @@ function draw(now) {
   stage?.render({clock,slots,pos,x,y,lag,paused,dt});
   if (!paused) schedule();
 }
-setPaused(paused);
 resize();
 new ResizeObserver(resize).observe($('main'));
 addEventListener('resize',resize);

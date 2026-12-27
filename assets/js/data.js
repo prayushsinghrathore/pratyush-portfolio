@@ -212,12 +212,12 @@ window.EXTRAS = {
       glyph:  'pulse'
     },
     {
-      name:    'AI Résumé Screener',
+      name:    'AI Resume Screener',
       year:    '2025',
-      summary: "This Streamlit app compares one PDF résumé with a job description and gives the applicant a text similarity score.",
+      summary: "This Streamlit app compares one PDF resume with a job description and gives the applicant a text similarity score.",
       tech: ["Python","PyPDF2","Scikit-learn","Streamlit"],
       description: [
-        "I used PyPDF2 to extract the text from each page. The app builds a shared TF-IDF vocabulary for the résumé and the job description, then calculates the cosine similarity between the two vectors.",
+        "I used PyPDF2 to extract the text from each page. The app builds a shared TF-IDF vocabulary for the resume and the job description, then calculates the cosine similarity between the two vectors.",
         "The result appears as a percentage with a low, moderate or strong match label. It measures overlap in wording, so an applicant can revisit how they describe relevant experience. It cannot judge the quality of that experience."
       ],
       links:  { github: 'https://github.com/prayushsinghrathore/resume-screener' },

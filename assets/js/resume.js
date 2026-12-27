@@ -477,7 +477,7 @@ window.ResumeSync = (function () {
     });
 
     /* projects: résumé first (authoritative), then curated extras, deduped */
-    const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const norm = s => (s || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
     const seen = new Set();
     const merged = [];
     (data.meta.source === 'resume' ? base.projects : fb.projects).forEach(p => {
@@ -486,6 +486,7 @@ window.ResumeSync = (function () {
       m.featured = true;
       /* keep curated links/accent when the PDF gave us none */
       if (fbm) {
+        if (norm(p.name) === 'airesumescreener') m.name = fbm.name;
         m.links  = Object.assign({}, fbm.links, p.links && Object.keys(p.links).length ? p.links : {});
         m.accent = m.accent || fbm.accent;
         m.glyph  = m.glyph  || fbm.glyph;

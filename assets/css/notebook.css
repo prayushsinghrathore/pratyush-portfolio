@@ -155,8 +155,6 @@ nav { display:flex; align-items:center; gap:clamp(18px,2.6vw,44px) }
 nav a { font-size:14px; font-weight:500; color:#f3f1dfe0; position:relative; padding-block:10px }
 nav a::after { content:""; position:absolute; bottom:2px; left:0; right:0; height:2px; transform:scaleX(0); background:var(--amber); transition:.35s }
 nav a:hover::after, nav a[aria-current]::after { transform:scaleX(1) }
-#motion { display:grid; place-items:center; border:1px solid #fffae04d; width:36px; height:36px; border-radius:50% }
-#motion:hover { border-color:var(--amber); color:var(--amber) }
 main { position:relative; width:var(--width); margin:auto }
 .chapter { position:relative; min-height:100svh; padding:calc(var(--top) + 6vh) 0 11vh }
 #intro { display:flex; align-items:center; padding:calc(var(--top) + 3vh) 0 10vh; perspective:1400px }
@@ -189,6 +187,43 @@ figcaption { line-height:2; font-size:clamp(20px,2vw,28px) }
 .graph { transform:translate3d(-5%,1%,-32px) rotate(-13deg);
   background:linear-gradient(90deg,#274f4826 1px,transparent 1px),linear-gradient(#274f4826 1px,transparent 1px),#bae0c5; background-size:17px 17px }
 .lined { transform:translate3d(4%,2%,0) rotate(12deg); background:repeating-linear-gradient(transparent 0 21px,#3531102b 21px 22px),#f6cb83 }
+
+/* The three layers land separately. Leave the outer transform free for dragging. */
+@media (prefers-reduced-motion:no-preference) {
+  .portrait .scrap, .portrait figure {
+    animation: lay-print 1.05s cubic-bezier(.17,.82,.21,1) backwards;
+    --drift: -32%; --turn: -30deg;
+  }
+  .portrait .lined { --drift: 34%; --turn: 32deg; animation-delay: .09s }
+  .portrait figure { --drift: 12%; --turn: 15deg; animation-delay: .18s }
+  @keyframes lay-print {
+    0% { opacity:0; translate:var(--drift) 17% -420px; rotate:var(--turn) }
+    30% { opacity:1 }
+    75% { translate:0 -1.5% 21px; rotate:-1deg }
+    100% { translate:0 0 0; rotate:0deg }
+  }
+  .photo::after {
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+    background:linear-gradient(112deg,transparent 40%,#fff7df50 48%,#fff9e21a 51%,transparent 60%) 100% 0 / 320% 100%;
+    animation:glint .95s .74s ease-out;
+  }
+  .photo:has(.illustrated)::after { animation:glint-flip .72s ease-out }
+  @keyframes glint {
+    0% { opacity:0; background-position:100% 0 }
+    45% { opacity:1 }
+    100% { opacity:0; background-position:0 0 }
+  }
+  @keyframes glint-flip {
+    0% { opacity:0; background-position:0 0 }
+    50% { opacity:1 }
+    100% { opacity:0; background-position:100% 0 }
+  }
+  .star { animation:twinkle 4.8s 1.2s ease-in-out infinite; transform-origin:46% 45% }
+  @keyframes twinkle {
+    0%, 24%, 100% { transform:scale(1) }
+    10% { transform:scale(1.16) rotate(12deg) }
+  }
+}
 .hint { position:absolute; left:0; bottom:4vh; gap:10px; font:500 23px var(--pen); color:var(--paper) }
 .hint svg { transform:rotate(90deg); width:22px; animation:float 1.8s ease-in-out infinite }
 @keyframes float { 50% { translate:0 6px } }
@@ -289,11 +324,9 @@ details[open] > :not(summary) { animation:arrive .38s both }
   .actions { gap:13px }
   .actions a { font-size:13px }
 }
-html.paused { scroll-behavior:auto }
-.paused *, .paused *::before, .paused *::after { animation:none !important; transition:none !important }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto }
-  * { animation:none !important; transition:none !important }
+  *, *::before, *::after { animation:none !important; transition:none !important }
 }
 .portrait,.model-space { touch-action:pan-y pinch-zoom; user-select:none; cursor:grab }
 .portrait:active { cursor:grabbing }

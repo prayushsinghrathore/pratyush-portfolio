@@ -1,6 +1,6 @@
 # Pratyush Singh Rathore — Portfolio
 
-A scroll-driven portfolio with six chapters. The loose sheets animate in perspective while Three.js renders a processor, interlocking rings, a repository graph, gears and a paper plane. Drag a model to rotate it, use the chapter arrows to navigate, or pause motion from the header. Reduced motion preferences are respected on load.
+A scroll-driven portfolio with six chapters. The loose sheets animate in perspective while Three.js renders a processor, interlocking rings, a repository graph, gears and a paper plane. Drag a model to rotate it or use the chapter arrows to navigate. The site follows the device’s reduced motion preference, including changes made while the page is open.
 
 [Live portfolio](https://pratyush-portfolio-murex.vercel.app/) · [GitHub](https://github.com/prayushsinghrathore) · [LinkedIn](https://www.linkedin.com/in/pratyush-singh-rathore-543237374)
 

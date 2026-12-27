@@ -78,6 +78,29 @@ function keycap(parent) {
   return cap;
 }
 
+// A tapered sweep follows each satellite on its actual inclined orbit.
+// Build it once, then rotate it as a unit with the bead.
+function comet(orbit,radius,material) {
+  const carrier=group();
+  orbit.add(carrier);
+  ball(carrier,material,.026,radius,0,0);
+  const tail=new T.TorusGeometry(radius,.013,8,48,1.12);
+  const pos=tail.attributes.position;
+  const colors=[];
+  for(let j=0;j<pos.count;j++) {
+    const u=tail.attributes.uv.getX(j);
+    const a=u*1.12, cx=radius*Math.cos(a), cy=radius*Math.sin(a);
+    pos.setXYZ(j,cx+(pos.getX(j)-cx)*u,cy+(pos.getY(j)-cy)*u,pos.getZ(j)*u);
+    const c=material.color;
+    colors.push(c.r+.22,c.g+.18,c.b+.13,.9*u*u);
+  }
+  tail.setAttribute('color',new T.Float32BufferAttribute(colors,4));
+  add(carrier,tail,new T.MeshBasicMaterial({
+    transparent:true,depthWrite:false,vertexColors:true,blending:T.AdditiveBlending
+  })).rotation.z=-1.12;
+  return carrier;
+}
+
 // Loose parts around the cover photograph.
 function cover() {
   const g=group();
@@ -91,24 +114,26 @@ function cover() {
   const coil=add(g,pipe(coilPoints,.075,120),mint);
   const track=hoop(g,1,.0016,wire);
   const track2=hoop(g,1.15,.0012,wire);
-  const satellites=[brass,ivory,jade,coral].map(m=>ball(g,m,.025));
+  const satellites=[brass,ivory,jade,coral].map((m,i)=>
+    i%2 ? comet(track2,1.15,m) : comet(track,1,m));
   const items=[cap,knot,gem,coil];
   const positions=[[.78,.5,.19],[-.8,-.47,.17],[.76,-.59,.14],[-.69,.63,.13]];
-  g.update=(t,scroll,x,y)=>{
+  g.update=(t,scroll,x,y,spread,paused)=>{
     items.forEach((mesh,i)=>{
       const [u,v,size] = positions[i];
       const wave=t*(.85+i*.12)+i*1.8;
-      mesh.scale.setScalar(size);
-      mesh.position.set(u+Math.cos(wave)*.044+x*.06, v+Math.sin(wave)*.055-y*.05,.06*Math.cos(wave));
-      mesh.rotation.set(.33+Math.sin(wave)*.32+y*.5, (i===0?.28:wave*.58)+x*.54+scroll*1.4, i===0?-.32+Math.sin(t)*.1:wave*.38);
+      const arrival=paused ? 0 : (1-T.MathUtils.smootherstep(t,.1+i*.08,1.3+i*.08));
+      const drift=1+arrival*.45+spread*.25;
+      mesh.scale.setScalar(size*(1-arrival*.75));
+      mesh.position.set(u*drift+Math.cos(wave)*.044+x*.06, v*drift+Math.sin(wave)*.055-y*.05,
+        .06*Math.cos(wave)-arrival*.87);
+      mesh.rotation.set(.33+Math.sin(wave)*.32+y*.5, (i===0?.28:wave*.58)+x*.54+scroll*1.4+arrival*3,
+        (i===0?-.32+Math.sin(t)*.1:wave*.38)+arrival*(i%2?1:-1));
     });
     track.rotation.set(.95+.14*Math.sin(t*.6),.18,.25,'ZXY');
     track2.rotation.set(1.04,-.1,-.93+.09*Math.cos(t*.55),'ZXY');
     satellites.forEach((b,i)=>{
-      const a=t*(.43+i*.09)+1.6*i;
-      const orbit = i%2 ? track2 : track;
-      const r = i%2 ? 1.15 : 1;
-      b.position.set(r*Math.cos(a),r*Math.sin(a),0).applyQuaternion(orbit.quaternion);
+      b.rotation.z=t*(.54+i*.09)+1.6*i+scroll*1.7;
     });
   };
   return g;
@@ -128,8 +153,11 @@ function processor() {
   block(chip,brass,[.8,.05,.8],0,.08,0);
   block(chip,ink,[.73,.05,.73],0,.115,0);
   for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) block(chip,mint,[.165,.045,.165],i*.217,.16,j*.217);
-  g.update=t=>{
-    levels.forEach((p,i)=>{ p.position.y=(i-1)*(.36+.12*Math.sin(t*1.5)); p.rotation.y=(i-1)*.15*Math.sin(t); });
+  g.update=(t,scroll,x,y,spread)=>{
+    levels.forEach((p,i)=>{
+      p.position.y=(i-1)*(.36+.12*Math.sin(t*1.5)+.57*spread);
+      p.rotation.y=(i-1)*(.15*Math.sin(t)+spread*1.25);
+    });
     g.rotation.set(.46+.12*Math.sin(t),t*.35+.68,0,'XYZ');
   };
   return g;
@@ -152,17 +180,27 @@ function graph() {
   const lines=new T.LineSegments(new T.EdgesGeometry(cage),new T.LineBasicMaterial({color:0xf4ca8a,transparent:true,opacity:.85}));
   g.add(lines);
   const verts=cage.getAttribute('position');
-  const seen=new Set();
+  const seen=new Set(), pulses=[];
   for(let i=0;i<verts.count;i++){
     const v=new T.Vector3().fromBufferAttribute(verts,i);
     const key=v.toArray().join();
     if(seen.has(key)) continue;
     seen.add(key);
+    pulses.push({end:v,dot:ball(g,ivory,.028)});
     ball(g,[brass,ivory,jade][i%3],.09,...v.toArray());
     add(g,pipe([vec(0,0,0),v.clone().multiplyScalar(.5),v],.007,3),jade);
   }
   const core=poly(g,T.OctahedronGeometry,coral,.42);
-  g.update=t=>{ g.rotation.set(t*.19,t*.41,.4); core.rotation.set(t,-t*.9,t*.4); };
+  g.update=(t,scroll,x,y,spread)=>{
+    g.rotation.set(t*.19,t*.41,.4);
+    core.rotation.set(t,-t*.9,t*.4);
+    core.scale.setScalar(1+.07*Math.sin(t*3)-spread*.54);
+    pulses.forEach(({end,dot},i)=>{
+      const phase=(t*.62+i*.382)%1;
+      dot.position.copy(end).multiplyScalar(.33+.63*phase);
+      dot.scale.setScalar(.036*Math.sin(Math.PI*phase));
+    });
+  };
   return g;
 }
 function mechanics() {
@@ -185,7 +223,10 @@ function plane() {
       add(g,geo,m);
     }
   }
-  g.update=t=>{g.rotation.set(.54+.24*Math.cos(t),-.52+Math.sin(t)*.18,.24+.15*Math.sin(t));};
+  g.update=(t,scroll,x,y,spread)=>{
+    g.position.set(-1.2*spread,-.46*spread,.65*spread);
+    g.rotation.set(.54+.24*Math.cos(t)+spread,-.52+Math.sin(t)*.18,.24+.15*Math.sin(t)-spread*.6);
+  };
   return g;
 }
 
@@ -224,11 +265,13 @@ export function createScene(canvas) {
     const leaf=add(scene,geo,mat);
     leaves.push(leaf);
   }
-  let width,height,ratio,slow=0;
+  let width,height,ratio,lastDensity,slow=0;
   function resize(w,h){
-    if (width===w && height===h) return;
-    width=w;height=h;
-    ratio=Math.min(devicePixelRatio||1,width<850?1.45:1.7);
+    const density=devicePixelRatio||1;
+    if (width===w && height===h && density===lastDensity) return;
+    width=w;height=h;lastDensity=density;
+    // Keep fine edges on Retina screens without rendering an unbounded framebuffer.
+    ratio=Math.max(1,Math.min(density,width<850?2.5:2.25,Math.sqrt(5000000/(width*height))));
     renderer.setPixelRatio(ratio);
     renderer.setSize(width,height,false);
     camera.aspect=width/height;
@@ -254,11 +297,13 @@ export function createScene(canvas) {
       p.visible=Math.abs(shift)<1.17;
       if(!p.visible) continue;
       const size=slot.w*(i ? .46 : 1);
-      p.scale.setScalar(size);
+      // Assemble the model on approach and separate it again as the chapter leaves.
+      const spread=paused ? 0 : T.MathUtils.smootherstep(Math.abs(shift),.17,.65);
+      p.scale.setScalar(size*(1-.25*spread));
       p.position.set(slot.x-width*.5, height*.5-slot.y+(paused?0:Math.sin(t*1.38+i)*size*.047),0);
       const sweep=paused?0:shift;
       p.rotation.set(-y*.28+lag*.6,x*.47+sweep*(i?2.6:.35)+slot.angle,-sweep*.23);
-      models[i].update(t,paused?0:distance,x,y);
+      models[i].update(t,paused?0:distance,x,y,spread,paused);
     }
     for(let i=0;i<leaves.length;i++){
       const leaf=leaves[i];
