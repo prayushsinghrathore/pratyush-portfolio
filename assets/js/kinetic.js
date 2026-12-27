@@ -48,6 +48,7 @@ function jump(i) {
   if (!pages[i]) return;
   history.pushState(null,'','#' + pages[i].id);
   pages[i].scrollIntoView({behavior:paused?'instant':'smooth'});
+  document.dispatchEvent(new CustomEvent("chapterjump",{detail:pages[i].id}));
 }
 $('#prev').onclick = () => jump(current-1);
 $('#next').onclick = () => jump(current+1);

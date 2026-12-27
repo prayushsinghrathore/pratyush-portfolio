@@ -16,10 +16,16 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory and visit
 
 The parser in [resume.js](assets/js/resume.js) expects a text-based PDF matching the MNNIT résumé template. It reads education, internships, projects, technical skills, achievements and supported contact links. The introduction and soft-skill examples are edited in [index.html](index.html). Review these separately when updating the résumé.
 
+## English audio tour
+
+Select **Listen** in the header to begin at the current chapter. The player follows the page, shows captions and provides previous, pause, resume, next and end controls. Chapter navigation changes the narration. Escape or focusing a contact field ends the tour. Hiding the tab pauses it.
+
+The browser’s speech synthesis service reads the tour, preferring Indian English where available. The voice and pronunciation depend on the browser and installed voices. Captions remain navigable if speech is unavailable. The site never reads form values into the tour. The narration uses the current skills, soft skills, project list and internship entries. Edit the introduction, project scripts and other personal examples in `assets/js/tour.js` when the profile changes.
+
 ## Projects and contact
 
 The cover shows the original photo first. The 3D avatar button flips the print to a stylized portrait. Both files are local.
 
 The project list combines the résumé with curated work and public, non-archived GitHub repositories. If the public API is unavailable or rate limited, the saved links remain usable. The longer descriptions live in the project entries in `assets/js/data.js` and stay attached when the résumé refreshes. Contact includes email, telephone, LinkedIn, GitHub and the original Web3Forms integration.
 
-Deploy `index.html`, `resume.pdf`, `assets/css/notebook.css`, `assets/img/pratyush-portrait.webp`, `assets/img/pratyush-avatar.jpg`, `assets/js/{data,resume,portfolio,kinetic,objects}.js` and `assets/vendor/three/`. The legacy backup and unused design files are not required.
+Deploy `index.html`, `resume.pdf`, `assets/css/notebook.css`, `assets/img/pratyush-portrait.webp`, `assets/img/pratyush-avatar.jpg`, `assets/js/{data,resume,portfolio,tour,kinetic,objects}.js` and `assets/vendor/three/`. The legacy backup and unused design files are not required.

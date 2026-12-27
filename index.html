@@ -13,6 +13,7 @@
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/resume.js"></script>
   <script defer src="assets/js/portfolio.js"></script>
+  <script defer src="assets/js/tour.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -41,11 +42,25 @@
       <a href="#contact">Contact</a>
     </nav>
     <div class="header-links">
+      <button id="listen" hidden aria-label="Listen to portfolio" aria-controls="tour" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
+        <span>Listen</span>
+      </button>
       <a data-link="githubUrl" aria-label="GitHub" target="_blank" rel="noopener"><svg><use href="#github"/></svg></a>
       <a data-link="linkedin" aria-label="LinkedIn" target="_blank" rel="noopener"><svg><use href="#linkedin"/></svg></a>
       <a class="download button" href="resume.pdf" download="Pratyush_Singh_Rathore_Resume.pdf">Résumé <svg><use href="#download"/></svg></a>
     </div>
   </header>
+  <section id="tour" hidden aria-label="Portfolio audio tour">
+    <button type="button" id="tour-back" aria-label="Previous narration" title="Previous narration"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button type="button" id="tour-play" aria-label="Pause narration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button type="button" id="tour-next" aria-label="Next narration" title="Next narration"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <div class="tour-copy">
+      <strong id="tour-label" role="status"></strong>
+      <p id="tour-caption" lang="en"></p>
+    </div>
+    <button type="button" id="tour-close" aria-label="End tour" title="End tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </section>
   <main aria-label="Portfolio">
         <section class="chapter" id="intro" data-icon="person" aria-label="Introduction">
       <div class="intro">
