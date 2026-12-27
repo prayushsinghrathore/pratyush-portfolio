@@ -17,6 +17,37 @@ let width, height, maxScroll, starts, paperBounds, hero;
 const spin = spaces.map(() => 0);
 const angles = [...spin];
 
+// Animate actual adjacent swaps in an insertion sort. Keep each bar's identity.
+const chart = $('.algorithm svg');
+const bars = [7,3,11,5,9,1,8,4,12,6,10,2].map((value,i)=>{
+  const bar = document.createElementNS(chart.namespaceURI,'rect');
+  bar.setAttribute('width',6);
+  bar.setAttribute('height',value*2.25);
+  bar.setAttribute('y',30-value*2.25);
+  bar.setAttribute('rx',1);
+  bar.style.transform = 'translateX('+i*10+'px)';
+  chart.append(bar);
+  return {value,bar};
+});
+let sorted=1, cursor=1, nextSwap=0;
+function sortStep() {
+  nextSwap = clock + .35;
+  if (sorted === bars.length) {
+    bars.sort((a,b)=> (a.value*7%13)-(b.value*7%13));
+    sorted=cursor=1;
+  } else if (cursor>0 && bars[cursor-1].value>bars[cursor].value) {
+    [bars[cursor-1],bars[cursor]] = [bars[cursor],bars[cursor-1]];
+    cursor--;
+  } else {
+    cursor=++sorted;
+    if (sorted===bars.length) nextSwap=clock+2;
+  }
+  bars.forEach(({bar},i)=>{
+    bar.style.transform='translateX('+i*10+'px)';
+    bar.style.fill=i===cursor ? 'var(--amber)' : i<sorted ? '#86e2bd' : '#76b5aa';
+  });
+}
+
 function schedule() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
 }
@@ -95,6 +126,7 @@ function draw(now) {
   y = paused ? 0 : y + (aimY-y)*ease;
   const pos = Math.max(0,scrollY);
   scroll += (pos-scroll)*(1-Math.exp(-dt*14));
+  if (!paused && !compact.matches && pos<height && clock>=nextSwap) sortStep();
   const lag = paused ? 0 : clamp((pos-scroll)/height,-.45,.45);
   const slots = spaces.map((space,i)=>{
     angles[i] += (spin[i]-angles[i])*ease;

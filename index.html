@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#163b32">
+  <meta name="theme-color" content="#092526">
   <title>Pratyush Singh Rathore | Engineering Portfolio</title>
   <meta name="description" content="Pratyush Singh Rathore, B.Tech student at MNNIT Allahabad. Explore my developer tools, AI workflows, security projects and internships.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +30,28 @@
     <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.58-.3-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.19-3.13-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.83 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.13c0 4.45-2.71 5.43-5.29 5.72.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
     <symbol id="linkedin" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="7" cy="7" r=".85" fill="currentColor"/><path stroke-width="2.5" d="M7 11v6m4-6v6m0-3a3 3 0 0 1 6 0v3"/></symbol>
   </svg>
+  <div class="board" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <g id="bus">
+          <path d="M-10 0H160l70 70h110l45 45h76M-10 14h163l70 70h44M-10 28H146l70 70h104l53 53h152l56 56M-10 42H139l70 70h100l53 53h78M-10 56H132l70 70h90M-10 70H125l70 70h54l55 55h88"/>
+          <circle cx="461" cy="115" r="5"/><circle cx="267" cy="84" r="4"/><circle cx="581" cy="207" r="6"/>
+          <circle cx="440" cy="165" r="4"/><circle cx="292" cy="126" r="4"/><circle cx="392" cy="195" r="5"/>
+        </g>
+        <path id="pulse" d="M-10 28H146l70 70h104l53 53h152l56 56" pathLength="1"/>
+        <g id="trace">
+          <use href="#bus"/>
+          <use class="signal" href="#pulse"/>
+        </g>
+      </defs>
+      <g transform="translate(0 204) scale(.7 -1)"><use href="#trace"/></g>
+      <g transform="translate(1440 210) scale(-1 1)"><use href="#trace"/></g>
+      <g transform="translate(1440 795) scale(-1 -1)"><use href="#trace"/></g>
+      <g transform="translate(0 730) scale(.8 1)"><use href="#trace"/></g>
+      <g transform="translate(520 -20) rotate(90) scale(.68 .8)"><use href="#trace"/></g>
+      <g transform="translate(735 930) rotate(-90) scale(.8 1)"><use href="#trace"/></g>
+    </svg>
+  </div>
   <canvas id="universe" aria-hidden="true"></canvas>
   <div class="progress" aria-hidden="true"></div>
   <header>
@@ -70,7 +92,7 @@
           </div>
           <h1>Pratyush<br>Singh <span>Rathore<svg viewBox="0 0 260 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16Q95 -3 255 9Q129 5 36 19"/></svg></span></h1>
           <p class="role">Software Developer <span>·</span> AI &amp; Security</p>
-          <p class="bio">I’m a B.Tech student at <strong>MNNIT Allahabad</strong>. I build developer tools and AI applications, from version control to evidence analysis.</p>
+          <p class="bio">I’m an engineering student at <strong>MNNIT Allahabad</strong>. I solve coding challenges and build developer tools and AI applications.</p>
           <div class="actions">
             <a href="#projects" class="button">View projects <svg><use href="#arrow"/></svg></a>
             <a href="#contact" class="text-link">Get in touch <svg><use href="#external"/></svg></a>
@@ -95,6 +117,10 @@
           <svg viewBox="0 0 122 74" class="loop" aria-hidden="true"><path d="M3 55C56 94 99 36 70 32S54 101 116 6m-22 8 22-9 1 22"/></svg>
           </figure>
         </div>
+      </div>
+      <div class="algorithm" aria-hidden="true">
+        <svg viewBox="0 0 116 30"></svg>
+        <span>insertion_sort<span class="blink">_</span></span>
       </div>
       <a href="#skills" class="hint"><svg><use href="#arrow"/></svg> Scroll to explore</a>
     </section>

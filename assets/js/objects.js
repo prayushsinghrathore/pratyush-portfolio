@@ -101,11 +101,38 @@ function comet(orbit,radius,material) {
   return carrier;
 }
 
+// A hollow competition cup with a turned stem, rolled rim and swept handles.
+function trophy(parent) {
+  const cup=group();
+  parent.add(cup);
+  const profile=[
+    [0,-.8],[.52,-.8],[.52,-.67],[.36,-.62],[.32,-.54],[.14,-.5],
+    [.10,-.25],[.16,-.18],[.33,-.09],[.46,.06],[.52,.24],[.57,.65],
+    [.60,.69],[.6,.74],[.52,.74],[.46,.25],[.39,.09],[.26,-.035],[.12,-.1],[0,-.11]
+  ].map(([r,h])=>new T.Vector2(r,h));
+  add(cup,new T.LatheGeometry(profile,48),brass);
+  for(const side of [-1,1]) {
+    const points=[[.53,.54],[.84,.59],[.90,.42],[.78,.17],[.42,.02]];
+    add(cup,pipe(points.map(([u,v])=>vec(side*u,v,0)),.059,24),brass);
+  }
+  block(cup,ink,[1.16,.23,.88],0,-.9,0);
+  block(cup,brass,[.62,.12,.025],0,-.9,.45);
+  const star=new T.Shape();
+  for(let i=0;i<10;i++){
+    const a=Math.PI/2+tau*i/10, r=i%2?.105:.225;
+    if(i) star.lineTo(r*Math.cos(a),r*Math.sin(a));
+    else star.moveTo(0,r);
+  }
+  star.closePath();
+  add(cup,new T.ExtrudeGeometry(star,{depth:.03,bevelEnabled:false}),ink,0,.36,.546).rotation.x=.12;
+  return cup;
+}
+
 // Loose parts around the cover photograph.
 function cover() {
   const g=group();
   const cap=keycap(g);
-  const knot=add(g,new T.TorusKnotGeometry(.73,.235,124,14,2,3),brass);
+  const cup=trophy(g);
   const gem=poly(g,T.IcosahedronGeometry,jade,.95);
   const coilPoints=Array.from({length:110},(_,i)=>{
     const a=i/109*tau*4.5;
@@ -116,8 +143,8 @@ function cover() {
   const track2=hoop(g,1.15,.0012,wire);
   const satellites=[brass,ivory,jade,coral].map((m,i)=>
     i%2 ? comet(track2,1.15,m) : comet(track,1,m));
-  const items=[cap,knot,gem,coil];
-  const positions=[[.78,.5,.19],[-.8,-.47,.17],[.76,-.59,.14],[-.69,.63,.13]];
+  const items=[cap,cup,gem,coil];
+  const positions=[[.78,.5,.19],[-.78,-.46,.205],[.76,-.59,.14],[-.69,.63,.13]];
   g.update=(t,scroll,x,y,spread,paused)=>{
     items.forEach((mesh,i)=>{
       const [u,v,size] = positions[i];
@@ -130,6 +157,7 @@ function cover() {
       mesh.rotation.set(.33+Math.sin(wave)*.32+y*.5, (i===0?.28:wave*.58)+x*.54+scroll*1.4+arrival*3,
         (i===0?-.32+Math.sin(t)*.1:wave*.38)+arrival*(i%2?1:-1));
     });
+    cup.rotation.set(.18+.12*Math.sin(t)+y*.23, .36*Math.sin(t*.86)+x*.46+scroll*1.4, -.2+.11*Math.cos(t));
     track.rotation.set(.95+.14*Math.sin(t*.6),.18,.25,'ZXY');
     track2.rotation.set(1.04,-.1,-.93+.09*Math.cos(t*.55),'ZXY');
     satellites.forEach((b,i)=>{
@@ -249,22 +277,26 @@ export function createScene(canvas) {
     return pivot;
   });
   const dustGeo=new T.BufferGeometry();
-  const parts=new Float32Array(520*3);
+  const parts=new Float32Array(220*3);
   for(let i=0;i<parts.length;i++) parts[i]=Math.random()-.5;
   dustGeo.setAttribute('position',new T.BufferAttribute(parts,3));
   const dust=new T.Points(dustGeo,new T.PointsMaterial({
     color:0xffe7b8,size:1.65,transparent:true,opacity:.6,sizeAttenuation:false,depthWrite:false
   }));
   scene.add(dust);
-  // The flying pages have curled edges and a continuously bending surface.
-  const leaves=[];
-  for(let i=0;i<9;i++) {
-    const geo=new T.PlaneGeometry(1,1.34,10,12);
-    const mat=[ivory,brass,jade][i%3].clone();
-    mat.side=T.DoubleSide;
-    const leaf=add(scene,geo,mat);
-    leaves.push(leaf);
-  }
+  // Keep 3D electronics at the edges, behind the readable content.
+  const chips=Array.from({length:6},(_,i)=>{
+    const chip=group();
+    scene.add(chip);
+    block(chip,ink,[1.1,1.1,.18]);
+    block(chip,i%2?jade:brass,[.73,.73,.08],0,0,.11);
+    block(chip,ink,[.55,.55,.07],0,0,.17);
+    for(let j=-2;j<=2;j++) for(const side of [-1,1]) {
+      block(chip,brass,[.2,.065,.08],side*.62,j*.18,0);
+      block(chip,brass,[.065,.2,.08],j*.18,side*.62,0);
+    }
+    return chip;
+  });
   let width,height,ratio,lastDensity,slow=0;
   function resize(w,h){
     const density=devicePixelRatio||1;
@@ -305,22 +337,16 @@ export function createScene(canvas) {
       p.rotation.set(-y*.28+lag*.6,x*.47+sweep*(i?2.6:.35)+slot.angle,-sweep*.23);
       models[i].update(t,paused?0:distance,x,y,spread,paused);
     }
-    for(let i=0;i<leaves.length;i++){
-      const leaf=leaves[i];
+    chips.forEach((chip,i)=>{
       const phase=i*2.399;
-      const v=(i/9+distance*(.14+.03*(i%3))+t*.019)%1;
-      const u=(i%2===0?-1:1)*(.485+.024*Math.cos(t*.43+phase+distance));
-      leaf.position.set(u*width-x*24,(v-.5)*height*1.45,-36-42*(i%3));
-      leaf.scale.setScalar(Math.min(width,height)*(.033+.017*(i%4)));
-      leaf.rotation.set(t*.52+phase+distance,t*.41+phase,phase+t*.24+distance*.88);
-      const a=leaf.geometry.attributes.position;
-      for(let j=0;j<a.count;j++){
-        const k=a.getY(j);
-        a.setZ(j,.1*Math.sin(3*k+phase+t*2)+k*k*.22+lag*k);
-      }
-      a.needsUpdate=true;
-      leaf.geometry.computeVertexNormals();
-    }
+      const v=(i/chips.length+distance*.18+t*.016)%1;
+      const u=(i%2===0?-1:1)*(.51+.012*Math.cos(t*.43+phase+distance));
+      chip.visible=width>850 && v>.08 && v<.92;
+      if (!chip.visible) return;
+      chip.position.set(u*width-x*10,(v-.5)*height*1.5,-camera.position.z*.10);
+      chip.scale.setScalar(Math.min(width*.036,height*.065)*(1+i%3*.18));
+      chip.rotation.set(.36*Math.sin(t*.52+phase)+lag,t*.46+phase,phase+t*.14+distance*.65);
+    });
     renderer.render(scene,camera);
   }
   return {resize,render};

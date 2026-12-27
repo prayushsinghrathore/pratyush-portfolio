@@ -37,7 +37,7 @@
     switch (id) {
       case 'intro':
         say('Hi, I’m Pratyush Singh Rathore. Welcome to my portfolio!');
-        say('I study engineering and computational mechanics at MNNIT Allahabad. I build developer tools and AI applications.');
+        say('I’m an engineering student at MNNIT Allahabad. I enjoy solving coding challenges and building developer tools and AI applications.');
         say('Let me show you how I work, what I’ve built, and how to get in touch.');
         break;
       case 'skills':
@@ -83,18 +83,56 @@
     return lines;
   }
 
-  function englishVoice() {
-    const voices = synth?.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)) || [];
-    return voices.find(v => /^en[-_]IN$/i.test(v.lang)) ||
-      voices.find(v => v.default) || voices.find(v => v.localService) || voices[0];
+  // Only exact matches use the packaged male narration. Updated GitHub and
+  // resume content gets a named male system voice or navigable captions.
+  const recorded = new Set([
+    '1ji10q6', 'lnybmt', '1k1yktw', '1pl30gm', '1yii7jl', 'gss0c0',
+    '1qtfbws', 'scsn9a', '1rwnenq', 'glcnps', 'g3lwid', '7k6k8n',
+    '1xg2zgm', '134ueku', '1bmlvb9', '1ld1tql', '1suywey', 'n9657r',
+    'gokf8u', '1xm0u4u', '1rfkxcn', '18k3j68', 'tvsmgs', '1f5iitn',
+    'losud3', 'inmqy4', 'med3vp', '4bavuw', '1jck9os', '8m79m4',
+    '1cjs9x6', 'aq9cc4', 'zmyirq'
+  ]);
+  function clipKey(words){
+    let key = 0;
+    for (const c of words) key = (Math.imul(key,31) + c.codePointAt(0)) >>> 0;
+    return key.toString(36);
   }
-  // Names sometimes arrive asynchronously. Recheck at playback without delaying the tap.
-  synth?.getVoices();
+  const audio = new Audio();
+  audio.preload = 'none';
+  let clip = '';
+  // Web Speech has no standard gender attribute. Match named English voices,
+  // never the device default, which may change between utterances.
+  const narrators = [
+    'Daniel', 'Prabhat', 'Ravi', 'Arjun', 'Aman', 'Alex', 'Aaron',
+    'Evan', 'Nathan', 'Tom', 'Oliver', 'Arthur', 'Lee', 'Gordon',
+    'David', 'Mark', 'Guy', 'Christopher', 'Ryan', 'Andrew', 'Brian', 'Eric',
+    'Roger', 'Steffan', 'George', 'James', 'Liam', 'Luke', 'William', 'Sean'
+  ];
+  function maleVoice() {
+    const voices = (synth?.getVoices() || []).filter(v =>
+      /^en([-_]|$)/i.test(v.lang) && !/female/i.test(v.name));
+    for (const name of narrators) {
+      const candidate = voices.find(v => {
+        const id = v.name.replace(/^Microsoft\s+/i,'').split(/[ (,-]/)[0];
+        return id.toLowerCase() === name.toLowerCase();
+      });
+      if (candidate) return candidate;
+    }
+    return voices.find(v => /\bmale\b/i.test(v.name));
+  }
+  let waiting;
   let chapter, lines, index, active, opened, voice, utterance, timer;
   let state = 'idle', resumeAt = 0;
   const playing = () => state === 'playing';
   function cancelSpeech() {
     clearTimeout(timer);
+    audio.onended = audio.onerror = audio.onplaying = null;
+    audio.pause();
+    if (waiting) {
+      synth.removeEventListener('voiceschanged',waiting);
+      waiting = null;
+    }
     if (utterance) {
       utterance.onboundary = utterance.onend = utterance.onerror = utterance.onstart = null;
       utterance = null;
@@ -111,6 +149,9 @@
     cancelSpeech();
     clearHighlight();
     state = 'idle';
+    clip = '';
+    audio.removeAttribute('src');
+    audio.load();
     player.hidden = true;
     button.setAttribute('aria-expanded','false');
     button.setAttribute('aria-label','Listen to portfolio');
@@ -118,7 +159,7 @@
     if (restoreFocus) button.focus({preventScroll:true});
   }
   function controls() {
-    const label = {playing:'Playing', paused:'Paused', reading:'Audio unavailable · Read with arrows'}[state];
+    const label = {playing:'Playing', paused:'Paused', reading:voice ? 'Audio unavailable' : 'No male English voice · Captions'}[state];
     $('#tour-label').textContent = label + ' · ' + chapters[chapter].getAttribute('aria-label') + ' · ' + (index+1) + '/' + lines.length;
     $('#tour-caption').textContent = lines[index].words;
     back.disabled = !chapter && !index;
@@ -161,8 +202,44 @@
     controls();
     showLine();
     if (!playing()) return;
+    const key = clipKey(lines[index].words);
+    if (recorded.has(key)) {
+      if (!continuing || clip !== key || audio.ended) {
+        clip = key;
+        audio.src = 'assets/audio/' + key + '.mp3';
+      }
+      const fail = () => {
+        if (audio.onerror !== fail) return;
+        cancelSpeech();
+        clip = '';
+        systemVoice();
+      };
+      audio.onerror = fail;
+      audio.onended = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => move(1), 260);
+      };
+      audio.onplaying = () => clearTimeout(timer);
+      timer = setTimeout(fail, 12000);
+      audio.play().catch(fail);
+      return;
+    }
+    clip = '';
+    systemVoice();
+  }
+  function systemVoice() {
     if (!synth || !window.SpeechSynthesisUtterance) return unavailable();
-    voice ||= englishVoice();
+    voice ||= maleVoice();
+    if (!voice) {
+      $('#tour-label').textContent = 'Looking for a male English voice…';
+      waiting = () => {
+        voice = maleVoice();
+        if (voice && playing()) { cancelSpeech(); systemVoice(); }
+      };
+      synth.addEventListener('voiceschanged',waiting);
+      timer = setTimeout(unavailable,1800);
+      return;
+    }
     const words = lines[index].words.replace(/\bMNNIT/g,'M N N I T').replace(/\bUKB/g,'U K B')
       .replace(/C\+\+/g,'C plus plus').replace(/FastAPI/g,'Fast A P I').replace(/Next\.js/g,'Next J S')
       .replace(/\bAI\b/g,'A I').replace(/\bAPI\b/g,'A P I').replace(/\bresume\b/gi,'résumé');
@@ -174,9 +251,11 @@
       if (current === utterance && event.name === 'word') resumeAt = offset + event.charIndex;
     };
     utterance = current;
-    if (voice) current.voice = voice;
-    current.lang = voice?.lang || 'en-IN';
+    current.voice = voice;
+    play.title = 'Pause narration · ' + voice.name;
+    current.lang = voice.lang;
     current.rate = .98;
+    current.pitch = 1;
     current.onstart = () => {
       if (utterance !== current) return;
       clearTimeout(timer);
@@ -210,7 +289,7 @@
   }
   button.onclick = () => {
     if (state !== 'idle') return stop();
-    voice = englishVoice();
+    voice = null;
     state = 'playing';
     player.hidden = false;
     button.setAttribute('aria-expanded','true');
@@ -223,7 +302,7 @@
   play.onclick = () => {
     if (playing()) return pause();
     const continuing = state === 'paused';
-    if (state === 'reading') voice = englishVoice();
+    if (state === 'reading') voice = maleVoice();
     state = 'playing';
     speak(continuing);
   };

@@ -140,10 +140,38 @@ form [role=status] { font-size: 14px; margin-top: 8px }
 html { scroll-behavior:smooth; background:#102f29; scrollbar-color:#7d9889 #102f29 }
 body {
   overflow-x:clip;
-  background:radial-gradient(ellipse at 74% 43%,#46735e81,transparent 50%),
-    radial-gradient(ellipse at 12% 6%,#315446,transparent 60%), #0d2b26;
+  background:radial-gradient(ellipse at 74% 43%,#14645299,transparent 52%),
+    radial-gradient(ellipse at 12% 6%,#1a4542,transparent 66%), #081f21;
   background-attachment:fixed;
 }
+.board { position:fixed; inset:0; pointer-events:none; overflow:hidden;
+  background-image:linear-gradient(#79dbc411 1px,transparent 1px),linear-gradient(90deg,#79dbc411 1px,transparent 1px),
+    radial-gradient(#9cf0d848 1px,transparent 1.4px);
+  background-size:48px 48px; background-position:0 0,0 0,-23.5px -23.5px;
+  mask-image:radial-gradient(ellipse 39% 47% at 25% 49%,#0002 20%,black 100%);
+}
+.board svg { width:100%; height:100%; color:#6ed5bc55; stroke-width:1.35 }
+.board circle { fill:#103c37; stroke-width:2 }
+.board .signal { stroke:#96ffdc; stroke-width:2.6; stroke-dasharray:.05 .95; opacity:.85 }
+.algorithm {
+  display:flex; align-items:center; gap:14px; position:absolute; right:0; bottom:4vh;
+  font:13px/1.5 ui-monospace, 'SFMono-Regular', Consolas, monospace; letter-spacing:.025em; color:#afe3ce;
+}
+.algorithm svg { width:116px; height:30px; stroke:none; fill:#86e2bd }
+.algorithm rect { transition:transform .23s ease,fill .18s }
+.algorithm .blink { color:var(--amber) }
+@media (prefers-reduced-motion:no-preference) {
+  .board .signal { animation:transmit 5s linear infinite }
+  .blink { animation:cursor 1s step-end infinite }
+  @keyframes transmit { to { stroke-dashoffset:-1 } }
+  @keyframes cursor { 50% { opacity:0 } }
+}
+@media (max-width:850px) {
+  .board { mask-image:linear-gradient(black 30%,#0005 56%,#0003 82%,black) }
+  .board svg { width:165%; margin-left:-32.5% }
+  .algorithm { display:none }
+}
+@media (max-height:630px) { .algorithm { display:none } }
 #universe { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
 .progress { height:3px; position:fixed; top:0; left:0; right:0; z-index:12; background:var(--amber); transform:scaleX(0); transform-origin:left }
 header {
@@ -396,3 +424,11 @@ details[open] > :not(summary) { animation:arrive .38s both }
   .header-links { gap:8px }
   .header-links .button { padding-inline:8px }
 }
+
+/* Reserve a clear gutter between the text and the orbiting models. */
+@media (min-width:851px) and (max-width:1150px) {
+  .bio { max-width:85% }
+  .portrait { width:min(63%,39vh,315px) }
+  .loop { display:none }
+}
+@media (min-width:1151px) { .loop { bottom:-5%; left:-26%; width:23% } }
