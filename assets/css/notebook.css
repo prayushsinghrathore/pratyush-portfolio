@@ -309,6 +309,8 @@ aside button:hover:enabled { color:var(--amber); border-color:var(--amber) }
 #next svg { transform:rotate(90deg) }
 #counter { writing-mode:vertical-rl; letter-spacing:.12em; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums }
 .chapter:not(#intro) { display:grid; grid-template-columns:35% 59%; gap:6%; align-items:start; perspective:1600px }
+/* Contain the turning sheets without introducing a nested scroll area. */
+#projects, #experience { overflow-y:clip }
 .chapter:nth-child(odd):not(#intro) { grid-template-columns:59% 35% }
 .chapter:nth-child(odd) .chapter-heading { grid-column:2; grid-row:1 }
 .chapter-heading { position:sticky; top:18vh; text-align:center; align-self:start }

@@ -199,11 +199,14 @@ function draw(now) {
     const sign = i%2 ? -1 : 1;
     const t = paused ? 0 : enter-leave;
     const magnitude = compact.matches ? .38 : 1;
-    const roll = sign*(.65 + t*15*magnitude + lag*8);
-    const angle = sign*(t*39*magnitude - x*1.9);
-    const depth = -Math.abs(t)*330*magnitude;
-    paper.style.transform = `translate3d(${sign*t*20*magnitude}%,${-lag*55}px,${depth}px) rotateY(${angle}deg) rotateX(${t*-23*magnitude+lag*15-y}deg) rotateZ(${roll}deg)`;
-    paper.style.setProperty('--fan', (sign*(3.7+Math.abs(t)*17+lag*10))+'deg');
+    // Perspective magnifies edge displacement quadratically on tall, expanded sheets.
+    const scale = Math.min(1, 1000/h);
+    const roll = sign*(.65 + t*15*magnitude + lag*8)*scale;
+    const angle = sign*(t*39*magnitude - x*1.9)*scale;
+    const tilt = (t*-23*magnitude + lag*15 - y)*scale*scale;
+    const depth = -Math.abs(t)*330*magnitude*scale;
+    paper.style.transform = `translate3d(${sign*t*20*magnitude*scale}%,${-lag*55*scale}px,${depth}px) rotateY(${angle}deg) rotateX(${tilt}deg) rotateZ(${roll}deg)`;
+    paper.style.setProperty('--fan', (sign*(3.7+Math.abs(t)*17+lag*10)*scale)+'deg');
   });
   stage?.render({clock,slots,pos,x,y,lag,paused,dt});
   if (!paused) schedule();
